@@ -17,7 +17,7 @@ button{font-weight:800;color:#5a00aa;cursor:pointer}button:disabled{opacity:.6}
 @keyframes fall{to{transform:translate(30px,110vh) rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.snow{display:none}}
 </style></head><body>
-<main><h1>Засвіти віконце</h1><p id="msg">У містечку вимкнулося світло…</p><svg id="town" viewBox="0 0 400 470"></svg><p id="next"></p><button id="how" style="width:auto;padding:6px 16px">❓ Як грати</button></main>
+<main><h1>Засвіти віконце</h1><p id="msg">У містечку вимкнулося світло…</p><svg id="town" viewBox="0 0 400 470"></svg><p id="next"></p><button id="how" style="width:auto;padding:6px 16px">❓ Як грати</button><p style="font-size:12px;opacity:.6">версія 3</p></main>
 <div id="modal"><div class="sheet" id="box"></div></div>
 <script>
 const A=['Бажаю тобі спокою','Бажаю тобі віри в себе','Нехай тебе не покидає натхнення','Бажаю тобі сил','Нехай тобі щастить','Бажаю тобі тепла й підтримки'];
@@ -52,8 +52,8 @@ const LIT=[
 const litOf=i=>LIT[(i*7+3)%LIT.length];
 const GIFT=''; // посилання на подарунок (шпаргалку)
 let mine=null,lit={},stage=0;
-try{const s=JSON.parse(localStorage.getItem('townSave'));if(s){mine=s.mine;lit=s.lit||{}}}catch(e){}
-const save=()=>{try{localStorage.setItem('townSave',JSON.stringify({mine,lit}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('townSave3'));if(s){mine=s.mine;lit=s.lit||{}}}catch(e){}
+const save=()=>{try{localStorage.setItem('townSave3',JSON.stringify({mine,lit}))}catch(e){}};
 const text=w=>A[w[0]]+(/^(коли|і хай)/.test(B[w[1]])?', ':' ')+B[w[1]];
 const NS='http://www.w3.org/2000/svg';
 function el(tag,at,parent){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);(parent||town).appendChild(e);return e}
