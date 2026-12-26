@@ -12,6 +12,7 @@ button,select{font:inherit;width:100%;border:3px solid #111;border-radius:12px;b
 button{font-weight:800;color:#5a00aa;cursor:pointer}button:disabled{opacity:.6}
 .colors{display:flex;gap:10px;justify-content:center}.colors button{width:54px;height:46px}.colors .on{outline:4px solid #7a1fd1;outline-offset:2px}
 .card{background:#f3e8ff;border:3px dashed #7a1fd1;border-radius:14px;padding:16px;font-size:19px;font-weight:700;line-height:1.45}
+.lit{border:3px solid #111;border-radius:14px;padding:12px;margin-top:10px;line-height:1.4}.lit small{display:block;color:#5a00aa;font-weight:800}.lit b{display:block;margin-top:6px;font-size:18px}.ans{font-weight:700;background:#dcfce7;border-radius:10px;padding:10px}
 .snow{position:fixed;inset:0;pointer-events:none;overflow:hidden}.snow i{position:absolute;top:-24px;font-style:normal;animation:fall 12s linear infinite}
 @keyframes fall{to{transform:translate(30px,110vh) rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.snow{display:none}}
@@ -20,8 +21,35 @@ button{font-weight:800;color:#5a00aa;cursor:pointer}button:disabled{opacity:.6}
 <div id="modal"><div class="sheet" id="box"></div></div>
 <script>
 const A=['Бажаю тобі спокою','Бажаю тобі віри в себе','Нехай тебе не покидає натхнення','Бажаю тобі сил','Нехай тобі щастить','Бажаю тобі тепла й підтримки'];
-const B=['на НМТ і завжди','коли здається, що нічого не встигаєш','у новому році щодня','на шляху до омріяного вишу','коли трапляється складна тема','і хай усе задумане здійсниться!'];
+const B=['на НМТ і завжди','коли здається, що нічого не встигаєш','у новому році щодня','на шляху до омріяного університету','коли трапляється складна тема','і хай усе задумане здійсниться!'];
 const C=['#ffe27a','#ff9ed8','#9ee8ff','#b8ffb0'];
+// літературний рядок: [текст, відповідь]
+const LIT=[
+['«Учітесь, читайте, і чужому научайтесь, й свого не цурайтесь»','Тарас Шевченко, «І мертвим, і живим…» (послання)'],
+['«Борітеся — поборете!»','Тарас Шевченко, «Кавказ»'],
+['«Поховайте та вставайте, кайдани порвіте»','Тарас Шевченко, «Заповіт»'],
+['«Лупайте сю скалу!»','Іван Франко, «Каменярі»'],
+['«Вічний революцьонер — дух, що тіло рве до бою»','Іван Франко, «Гімн»'],
+['«Чого являєшся мені у сні?»','Іван Франко, збірка «Зів’яле листя»'],
+['«Без надії таки сподіватись»','Леся Українка, «Contra spem spero!»'],
+['«Буду жити! Геть, думи сумні!»','Леся Українка, «Contra spem spero!»'],
+['«Еней був парубок моторний і хлопець хоч куди козак»','Іван Котляревський, «Енеїда» (бурлескно-травестійна поема)'],
+['«Що є свобода? Добро в ній якеє?»','Григорій Сковорода, «De libertate»'],
+['«Лови летючу мить життя!»','Олександр Олесь, «Чари ночі»'],
+['«О слово рідне! Орле скутий!»','Олександр Олесь, «О слово рідне»'],
+['«О панно Інно, панно Інно!»','Павло Тичина, «О панно Інно»'],
+['«Ви знаєте, як липа шелестить?»','Павло Тичина, однойменна поезія, збірка «Сонячні кларнети»'],
+['Кого називають Великим Кобзарем?','Тараса Шевченка'],
+['Кого називають Каменярем?','Івана Франка'],
+['Кого називають «дочкою Прометея»?','Лесю Українку'],
+['Кого називають «залізних імператором строф»?','Євгена Маланюка, поета Празької школи'],
+['Кого називають «сонячним поетом, в ураган узутим»?','Івана Драча, шістдесятника'],
+['Кого Олесь Гончар назвав «витязем молодої української поезії»?','Василя Симоненка'],
+['Хто з поетів створив «Пісню про рушник»?','Андрій Малишко (музика Платона Майбороди)'],
+['Чий стиль називають кларнетизмом?','Павла Тичини'],
+['Хто з неокласиків належав до «п’ятірного грона» і майстерно писав сонети?','Максим Рильський'],
+['Чия перша збірка називається «З журбою радість обнялась»?','Олександра Олеся']];
+const litOf=i=>LIT[(i*7+3)%LIT.length];
 const GIFT=''; // посилання на подарунок (шпаргалку)
 let mine=null,lit={},stage=0;
 try{const s=JSON.parse(localStorage.getItem('townSave'));if(s){mine=s.mine;lit=s.lit||{}}}catch(e){}
@@ -50,7 +78,7 @@ function draw(){
     r.onclick=()=>{
       if(!mine)return build(i);
       if(own)return show(mine,true);
-      if(!lit[i]){lit[i]=[Math.random()*6|0,Math.random()*6|0,Math.random()*4|0];save();draw()}
+      if(!lit[i])return spark(i);
       show(lit[i])
     }
   });
@@ -60,7 +88,7 @@ function draw(){
     el('circle',{cx:100,cy:437,r:20,...g});el('circle',{cx:100,cy:408,r:13,...g});el('circle',{cx:95,cy:405,r:2,fill:'#111'});el('circle',{cx:105,cy:405,r:2,fill:'#111'});el('path',{d:'M100 410l13 3-13 3Z',fill:'#f97316'});
     el('rect',{x:285,y:420,width:70,height:35,fill:'#c084fc',stroke:'#111','stroke-width':3});el('path',{d:'M278 420L320 396L362 420Z',fill:'#f43f5e',stroke:'#111','stroke-width':3});el('text',{x:320,y:445,'text-anchor':'middle','font-size':20}).textContent='🍪🎁'}
   if(stage>=3){el('text',{x:70,y:62,'font-size':34}).textContent='🦌🦌🛷';}
-  msg.textContent=mine?'Торкайся темних вікон: за кожним чекає листівка 💌':'У містечку темно. Торкнися вікна й засвіти його своїм побажанням 💡';
+  msg.textContent=mine?'Торкайся темних вікон: у кожному чекає літературний вогник 🔥':'У містечку темно. Торкнися вікна й засвіти його своїм побажанням 💡';
   next.innerHTML='';
   if(stage===3){next.textContent='Санта прилетів! 🎅 ';if(/^https:\/\//.test(GIFT)){const a=document.createElement('a');a.href=GIFT;a.textContent='Забрати подарунок 🎁';a.style.color='#fff';next.appendChild(a)}}
   else next.textContent=['Засвіти більше вікон, і запаляться ліхтарі ✨','Ліхтарі горять! Далі прийде сніговик і відкриється ярмарок ⛄','Ярмарок відкрито! Санта вже в дорозі 🛷'][stage];
@@ -73,8 +101,16 @@ function copy(btn,w){
   navigator.clipboard?navigator.clipboard.writeText(m).then(done,fail):fail()
 }
 function show(w,own){
-  open(`<h3>${own?'Твоє побажання 💡':'Листівка для тебе 💌'}</h3><div class="card">${text(w)}</div><button id="cp">Подарувати комусь у чаті</button>`);
+  open(`<h3>${own?'Твоє віконце сяє 💡':'Вогник засвічено! Тобі листівка 💌'}</h3><div class="card">${text(w)}</div><button id="cp">Подарувати комусь у чаті</button>`);
   cp.onclick=()=>copy(cp,w)
+}
+function spark(i){
+  const q=litOf(i), quote=q[0].startsWith('«');
+  open(`<h3>🔥 Літературний вогник</h3><p>${quote?'У цьому вікні сховався рядок. Пригадай автора й твір, щоб засвітити світло.':'У цьому вікні сховалося запитання. Дай відповідь, щоб засвітити світло.'}</p><div class="lit"><b>${q[0]}</b></div><button id="an">🤔 Перевірити себе</button>`);
+  an.onclick=()=>{
+    an.outerHTML=`<p class="ans">✅ ${q[1]}</p><button id="on">Засвітити віконце 💡</button>`;
+    on.onclick=()=>{lit[i]=[Math.random()*6|0,Math.random()*6|0,Math.random()*4|0];save();draw();show(lit[i])}
+  }
 }
 function build(slot){
   let c=0;
@@ -87,7 +123,7 @@ function build(slot){
 for(let i=0;i<30;i++){if(!window.sn){window.sn=document.createElement('div');sn.className='snow';document.body.appendChild(sn)}
   const e=document.createElement('i');e.textContent='❄\uFE0E';e.style.cssText=`left:${Math.random()*98}%;font-size:${8+Math.random()*12}px;animation-delay:${-Math.random()*12}s`;sn.appendChild(e)}
 function story(){
-  open(`<h3>📖 Що сталося?</h3><p>Напередодні свят хуртовина залишила містечко без світла. 🌨️ Санта летить із подарунками, але в темряві не бачить, куди сідати!</p><p>Вікна тут засвічуються не лампами, а <b>добрими побажаннями</b>. Допоможеш?</p><div class="card" style="font-size:16px;text-align:left">1️⃣ Торкнися будь-якого вікна й склади своє побажання.<br>2️⃣ Відкривай темні вікна: там чекають листівки.<br>3️⃣ 5 листівок запалять ліхтарі, 10 відкриють ярмарок, 15 покличуть Санту 🎅<br>4️⃣ Листівку можна скопіювати й подарувати комусь у чаті.</div>`);
+  open(`<h3>📖 Що сталося?</h3><p>Напередодні свят хуртовина залишила містечко без світла. 🌨️ Санта летить із подарунками, але в темряві не бачить, куди сідати!</p><p>Та вікна тут можуть світитися й без електрики: від <b>добрих побажань</b> і <b>літературних вогників</b>, тобто твоїх знань. Допоможеш?</p><div class="card" style="font-size:16px;text-align:left">1️⃣ Торкнися будь-якого вікна й склади своє побажання.<br>2️⃣ Торкайся темних вікон: у кожному є літературний вогник для НМТ. Дай відповідь, і вікно засяє.<br>3️⃣ 5 вогників запалять ліхтарі, 10 відкриють ярмарок, 15 покличуть Санту 🎅<br>4️⃣ За кожен вогник отримаєш листівку, яку можна подарувати комусь у чаті.</div>`);
   x.textContent='Рятувати містечко ✨'
 }
 draw();
