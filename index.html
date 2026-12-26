@@ -104,21 +104,22 @@ function show(w,own){
   open(`<h3>${own?'Твоє віконце сяє 💡':'Вогник засвічено! Тобі листівка 💌'}</h3><div class="card">${text(w)}</div><button id="cp">Подарувати комусь у чаті</button>`);
   cp.onclick=()=>copy(cp,w)
 }
+const swatches=()=>`<div class="colors">${C.map((col,i)=>`<button data-c="${i}" style="background:${col}" aria-label="колір ${i+1}" class="${i?'':'on'}"></button>`).join('')}</div>`;
+function pick(){let c=0;const cb=box.querySelectorAll('[data-c]');cb.forEach(b=>b.onclick=()=>{c=+b.dataset.c;cb.forEach(y=>y.classList.toggle('on',y===b))});return()=>c}
 function spark(i){
   const q=litOf(i), quote=q[0].startsWith('«');
   open(`<h3>🔥 Літературний вогник</h3><p>${quote?'У цьому вікні сховався рядок. Пригадай автора й твір, щоб засвітити світло.':'У цьому вікні сховалося запитання. Дай відповідь, щоб засвітити світло.'}</p><div class="lit"><b>${q[0]}</b></div><button id="an">🤔 Перевірити себе</button>`);
   an.onclick=()=>{
-    an.outerHTML=`<p class="ans">✅ ${q[1]}</p><button id="on">Засвітити віконце 💡</button>`;
-    on.onclick=()=>{lit[i]=[Math.random()*6|0,Math.random()*6|0,Math.random()*4|0];save();draw();show(lit[i])}
+    an.outerHTML=`<p class="ans">✅ ${q[1]}</p><h3>Обери колір світла</h3>${swatches()}<button id="on">Засвітити віконце 💡</button>`;
+    const color=pick();
+    on.onclick=()=>{lit[i]=[Math.random()*6|0,Math.random()*6|0,color()];save();draw();show(lit[i])}
   }
 }
 function build(slot){
-  let c=0;
   const o=a=>a.map((t,i)=>`<option value="${i}">${t}</option>`).join('');
-  open(`<h3>Колір світла</h3><div class="colors">${C.map((col,i)=>`<button data-c="${i}" style="background:${col}" aria-label="колір ${i+1}" class="${i?'':'on'}"></button>`).join('')}</div><h3>Твоє побажання</h3><select id="sa">${o(A)}</select><select id="sb">${o(B)}</select><button id="go">Засвітити віконце 💡</button>`);
-  const cb=box.querySelectorAll('[data-c]');
-  cb.forEach(b=>b.onclick=()=>{c=+b.dataset.c;cb.forEach(y=>y.classList.toggle('on',y===b))});
-  go.onclick=()=>{mine=[+sa.value,+sb.value,c,slot];save();draw();show(mine,true)}
+  open(`<h3>Колір світла</h3>${swatches()}<h3>Твоє побажання</h3><select id="sa">${o(A)}</select><select id="sb">${o(B)}</select><button id="go">Засвітити віконце 💡</button>`);
+  const color=pick();
+  go.onclick=()=>{mine=[+sa.value,+sb.value,color(),slot];save();draw();show(mine,true)}
 }
 for(let i=0;i<30;i++){if(!window.sn){window.sn=document.createElement('div');sn.className='snow';document.body.appendChild(sn)}
   const e=document.createElement('i');e.textContent='❄\uFE0E';e.style.cssText=`left:${Math.random()*98}%;font-size:${8+Math.random()*12}px;animation-delay:${-Math.random()*12}s`;sn.appendChild(e)}
